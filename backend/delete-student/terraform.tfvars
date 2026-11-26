@@ -2,7 +2,7 @@
 container_name  = "school-api-deleteStudent"
 container_port  = 5004
 image_name      = "delete-student:latest"
-dockerfile_path = "/home/f-society/Desktop/Project/DevOps-Project/Dev/Backend/delete-student"
+dockerfile_path = "/home/f-society/Desktop/DevOps/backend/DeleteStudent"
 
 # Postgres container
 postgres_image_name     = "postgres:latest"

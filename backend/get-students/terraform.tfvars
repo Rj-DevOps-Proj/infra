@@ -2,7 +2,7 @@
 container_name  = "school-api-getStudents"
 container_port  = 5002
 image_name      = "get-students:latest"
-dockerfile_path = "/home/f-society/Desktop/Project/DevOps-Project/Dev/Backend/get-students"
+dockerfile_path = "/home/f-society/Desktop/DevOps/backend/GetAllStudents"
 
 # Postgres container
 postgres_image_name     = "postgres:latest"
