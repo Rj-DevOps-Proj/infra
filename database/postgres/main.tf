@@ -8,8 +8,10 @@ resource "docker_volume" "data_volume" {
 }
 
 resource "docker_container" "postgres_instance" {
-  name  = var.container_name
-  image = docker_image.postgres.name
+  name       = var.container_name
+  image      = docker_image.postgres.name
+  depends_on = [var.network_name]
+  restart    = "on-failure"
 
   networks_advanced {
     name = var.network_name

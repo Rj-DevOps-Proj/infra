@@ -1,16 +1,16 @@
 variable "container_name" {
   type        = string
-  description = "postgres db container name"
+  description = "postgres container name"
 }
 
 variable "image_name" {
   type        = string
-  description = "postgres db image:tag"
+  description = "postgres image name"
 }
 
 variable "container_port" {
   type        = number
-  description = "postgres db container port"
+  description = "postgres container port"
 }
 
 variable "network_name" {

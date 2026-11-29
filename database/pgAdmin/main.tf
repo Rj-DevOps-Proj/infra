@@ -8,9 +8,10 @@ resource "docker_volume" "data_volume" {
 }
 
 resource "docker_container" "pgadmin_instance" {
-  image = docker_image.pgadmin.name
-  name  = var.container_name
-
+  image      = docker_image.pgadmin.name
+  name       = var.container_name
+  depends_on = [var.network_name]
+  
   networks_advanced {
     name = var.network_name
   }

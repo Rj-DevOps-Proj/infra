@@ -1,21 +1,6 @@
 # App Container
 container_name  = "school-api-deleteStudent"
 container_port  = 5004
-image_name      = "delete-student:latest"
+image_name      = "delete-student"
 dockerfile_path = "/home/f-society/Desktop/DevOps/backend/DeleteStudent"
-
-# Postgres container
-postgres_image_name     = "postgres:latest"
-postgres_container_name = "database"
-postgres_container_port = 5432
-
-# PostgresDB credentials
-db_name = "students"
-
-# PostgresDB credentials
-username = "fsociety"
-password = "1920fsocietyxxx"
-
-# Network
-network_name = "devops-network"
 
