@@ -1,20 +1,44 @@
 global:
-    scrape_interval: 15s
-    evaluation_interval: 15s
+  scrape_interval: 15s
+  evaluation_interval: 15s
 
 scrape_configs:
-    - job_name: "backend"
-      static_configs:
-          - targets:
-                [
-                    "school-api-getStudent:5001",
-                    "school-api-getStudents:5002",
-                    "school-api-createStudens:5003",
-                    "school-api-deleteStudent:5004",
-                    "database:5432",
-                ]
-      metrics_path: "/metrics"
+  - job_name: "get-student"
+    static_configs:
+      - targets: ["school-api-getStudent:5001"]
+        labels:
+          service: "get-student"
+    metrics_path: /metrics
 
-    - job_name: "prometheus"
-      static_configs:
-          - targets: ["prometheus:9090"]
+  - job_name: "get-students"
+    static_configs:
+      - targets: ["school-api-getStudents:5002"]
+        labels:
+          service: "get-students"
+    metrics_path: /metrics
+
+  - job_name: "create-student"
+    static_configs:
+      - targets: ["school-api-createStudens:5003"]
+        labels:
+          service: "create-student"
+    metrics_path: /metrics
+
+  - job_name: "delete-student"
+    static_configs:
+      - targets: ["school-api-deleteStudent:5004"]
+        labels:
+          service: "delete-student"
+    metrics_path: /metrics
+
+  - job_name: "postgres-exporter"
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+
+  - job_name: "cadvisor"
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["prometheus:9090"]

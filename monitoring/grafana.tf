@@ -8,8 +8,9 @@ resource "docker_volume" "grafana_data" {
 }
 
 resource "docker_container" "grafana" {
-  name  = var.grafana_container_name
-  image = docker_image.grafana.name
+  name    = var.grafana_container_name
+  image   = docker_image.grafana.name
+  restart = "unless-stopped"
 
   ports {
     internal = var.grafana_container_port
@@ -23,5 +24,17 @@ resource "docker_container" "grafana" {
   volumes {
     volume_name    = docker_volume.grafana_data.name
     container_path = "/var/lib/grafana"
+  }
+
+  volumes {
+    host_path      = abspath("${path.module}/grafana/provisioning")
+    container_path = "/etc/grafana/provisioning"
+    read_only      = true
+  }
+
+  volumes {
+    host_path      = abspath("${path.module}/grafana/dashboards")
+    container_path = "/var/lib/grafana/dashboards"
+    read_only      = true
   }
 }

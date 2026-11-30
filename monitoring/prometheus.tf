@@ -8,8 +8,9 @@ resource "docker_volume" "prometheus_data" {
 }
 
 resource "docker_container" "prometheus" {
-  name  = var.prometheus_container_name
-  image = docker_image.prometheus.name
+  name    = var.prometheus_container_name
+  image   = docker_image.prometheus.name
+  restart = "unless-stopped"
 
   ports {
     internal = var.prometheus_container_port
@@ -31,5 +32,8 @@ resource "docker_container" "prometheus" {
     container_path = "/prometheus"
   }
 
-  command = ["--config.file=/etc/prometheus/prometheus.yml"]
+  command = [
+    "--config.file=/etc/prometheus/prometheus.yml",
+    "--storage.tsdb.path=/prometheus",
+  ]
 }
