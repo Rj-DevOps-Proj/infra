@@ -7,9 +7,12 @@ on:
   pull_request:
     branches: [main, master]
 
+env:
+  TF_ACTIONS_WORKING_DIR = "/home/f-society/Desktop/DevOps/infra"
+
 defaults:
   run:
-    working-directory: ${{ vars.TF_ACTIONS_WORKING_DIR || '.' }}
+    working-directory: ${{ env.TF_ACTIONS_WORKING_DIR }}
 
 jobs:
   stage-1:
