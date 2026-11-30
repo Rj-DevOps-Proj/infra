@@ -1,0 +1,59 @@
+name: Postgres Terraform CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+    paths:
+      - "database/postgres/**"
+      - ".github/workflows/postgres.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "database/postgres/**"
+      - ".github/workflows/postgres.yml"
+
+env:
+  working_dir: database/postgres
+
+jobs:
+  tf-init:
+    name: Init
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+      - name: Terraform fmt
+        run: terraform fmt -check
+        continue-on-error: true
+        working-directory: ${{ env.working_dir }}
+
+      - name: Terraform Init
+        run: terraform init -input=false
+        working-directory: ${{ env.working_dir }}
+
+  tf-plan:
+    name: Validate & Plan
+    runs-on: [self-hosted, linux]
+    needs: tf-init
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+      - name: Terraform Validate
+        run: terraform validate
+        working-directory: ${{ env.working_dir }}
+
+      - name: Terraform Plan
+        run: terraform plan
+        working-directory: ${{ env.working_dir }}
+
+  tf-apply:
+    name: Apply
+    runs-on: [self-hosted, linux]
+    needs: tf-plan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+      - name: Terraform Apply
+        run: terraform apply -auto-approve
+        working-directory: ${{ env.working_dir }}

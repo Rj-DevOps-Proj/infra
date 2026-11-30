@@ -1,15 +1,20 @@
-name: Infra CI/CD Pipeline
+name: PgAdmin Terraform CI
 
 on:
   push:
     branches: [main, master]
     tags: ["v*"]
+    paths:
+      - "network/**"
+      - ".github/workflows/network.yml"
   pull_request:
     branches: [main, master]
+    paths:
+      - "network/**"
+      - ".github/workflows/network.yml"
 
-defaults:
-  run:
-    working-directory: "/home/f-society/Desktop/DevOps/infra/backend/delete-student"
+env:
+  working_dir: network
 
 jobs:
   tf-init:
@@ -21,9 +26,11 @@ jobs:
       - name: Terraform fmt
         run: terraform fmt -check
         continue-on-error: true
+        working-directory: ${{ env.working_dir }}
 
       - name: Terraform Init
         run: terraform init -input=false
+        working-directory: ${{ env.working_dir }}
 
   tf-plan:
     name: Validate & Plan
@@ -34,10 +41,12 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
       - name: Terraform Validate
         run: terraform validate
+        working-directory: ${{ env.working_dir }}
 
       - name: Terraform Plan
         run: terraform plan
-  
+        working-directory: ${{ env.working_dir }}
+
   tf-apply:
     name: Apply
     runs-on: [self-hosted, linux]
@@ -47,3 +56,4 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
       - name: Terraform Apply
         run: terraform apply -auto-approve
+        working-directory: ${{ env.working_dir }}

@@ -1,4 +1,4 @@
 resource "docker_network" "network" {
-  attachable      = true
-  name            = var.network_name
+  attachable = true
+  name       = var.network_name
 }

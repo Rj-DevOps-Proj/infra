@@ -1,0 +1,51 @@
+name: Backend Terraform CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+
+jobs:
+  terraform:
+    name: Terraform (${{ matrix.directory }})
+    runs-on: [self-hosted, linux]
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - backend/create-student
+          - backend/delete-student
+          - backend/get-student
+          - backend/get-students
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+      - name: Terraform Format
+        run: terraform fmt -check
+        working-directory: ${{ matrix.directory }}
+        continue-on-error: true
+
+      - name: Terraform Init
+        run: terraform init -input=false
+        working-directory: ${{ matrix.directory }}
+
+      - name: Terraform Validate
+        run: terraform validate
+        working-directory: ${{ matrix.directory }}
+
+      - name: Terraform Plan
+        # if: matrix.directory != 'backend/main'
+        run: terraform plan -input=false
+        working-directory: ${{ matrix.directory }}
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve
+        working-directory: ${{ matrix.directory }}
