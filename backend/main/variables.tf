@@ -14,11 +14,6 @@ variable "container_port" {
   description = "postgres internal & external ports"
 }
 
-variable "dockerfile_path" {
-  type        = string
-  description = "the dockerfile location path"
-}
-
 # postgresDB variables
 variable "postgres_container_name" {
   type        = string

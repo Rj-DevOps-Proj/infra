@@ -1,11 +1,6 @@
 resource "docker_image" "backend_image" {
   name         = var.image_name
   keep_locally = true
-  build {
-    context    = var.dockerfile_path
-    dockerfile = "Dockerfile"
-    tag        = ["latest"]
-  }
 }
 
 resource "docker_container" "backend_container" {

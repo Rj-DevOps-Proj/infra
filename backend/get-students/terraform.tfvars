@@ -1,5 +1,4 @@
 # App Container
-container_name   = "school-api-getStudents"
-container_port   = 5002
-image_name       = "get-students"
-dockerfile_path  = "/home/f-society/Desktop/DevOps/backend/GetAllStudents"
+container_name = "school-api-getStudents"
+container_port = 5002
+image_name     = "medrjeb69/devops_testing:get-all-students-service-latest"
