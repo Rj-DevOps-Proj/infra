@@ -4,14 +4,8 @@ on:
   push:
     branches: [main, master]
     tags: ["v*"]
-    paths:
-      - '**.tf'
-      - '**.tfvars'
   pull_request:
     branches: [main, master]
-    paths:
-      - '**.tf'
-      - '**.tfvars'
 
 defaults:
   run:
