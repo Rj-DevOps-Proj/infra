@@ -16,9 +16,9 @@ jobs:
     - uses: hashicorp/setup-terraform@v4
     - name: Terraform fmt
       id: fmt
-      run: terraform fmt -check
+      run: pwd && terraform fmt -check
       continue-on-error: true
-    - name: Terraform Init
+    - name: ls && Terraform Init
       id: init
       run: terraform init -input=false
 
@@ -42,7 +42,6 @@ jobs:
       env:
         PLAN: "terraform\n${{ steps.plan.outputs.stdout }}"
       with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
         script: |
           #### Terraform Validation 🤖\`${{ steps.validate.outcome }}\`
           <details><summary>Validation Output</summary>
