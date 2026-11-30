@@ -1,30 +1,3 @@
-# MongoDB Exporter
-variable "mongodb_exporter_container_name" {
-  type        = string
-  description = "the mongodb exporter container name"
-}
-
-variable "mongodb_exporter_image" {
-  type        = string
-  description = "the mongodb exporter image:tag"
-}
-
-variable "mongodb_exporter_port" {
-  type        = number
-  description = "the mongodb exporter internal & external ports"
-}
-
-# MongoDB
-variable "mongodb_container_name" {
-  type        = string
-  description = "the mongodb container name"
-}
-
-variable "mongodb_container_port" {
-  type        = number
-  description = "the mongodb internal & external ports"
-}
-
 # Prometheus
 variable "prometheus_container_name" {
   type        = string

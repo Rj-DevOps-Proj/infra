@@ -5,6 +5,10 @@ terraform {
       version = "4.7.0"
     }
   }
+
+  backend "local" {
+    path = "./TFstate/terraform.tfstate"
+  }
 }
 
 provider "docker" {

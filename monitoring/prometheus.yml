@@ -5,12 +5,15 @@ global:
 scrape_configs:
     - job_name: "backend"
       static_configs:
-          - targets: ["liftme-backend:8000"]
+          - targets:
+                [
+                    "school-api-getStudent:5001",
+                    "school-api-getStudents:5002",
+                    "school-api-createStudens:5003",
+                    "school-api-deleteStudent:5004",
+                    "database:5432",
+                ]
       metrics_path: "/metrics"
-
-    - job_name: "mongodb"
-      static_configs:
-          - targets: ["mongodb-exporter:9216"]
 
     - job_name: "prometheus"
       static_configs:
