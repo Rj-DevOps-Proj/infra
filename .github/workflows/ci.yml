@@ -7,59 +7,63 @@ on:
   pull_request:
     branches: [main, master]
 
+defaults:
+  run:
+    working-directory: ${{ vars.TF_ACTIONS_WORKING_DIR || '.' }}
+
 jobs:
   stage-1:
     name: TF Init
     runs-on: [self-hosted, linux]
     steps:
-    - uses: actions/checkout@v4
-    - uses: hashicorp/setup-terraform@v4
-    - name: Terraform fmt
-      id: fmt
-      run: pwd && terraform fmt -check
-      continue-on-error: true
-    - name: ls && Terraform Init
-      id: init
-      run: terraform init -input=false
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+      - name: Terraform fmt
+        id: fmt
+        run: pwd && terraform fmt -check
+        continue-on-error: true
+      - name: ls && Terraform Init
+        id: init
+        run: terraform init -input=false
 
   stage-2:
     name: TF Planing
     runs-on: [self-hosted, linux]
     needs: stage-1
     steps:
-    - uses: actions/checkout@v4
-    - uses: hashicorp/setup-terraform@v4
-    - name: Terraform Validate
-      id: validate
-      run: terraform validate
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+      - name: Terraform Validate
+        id: validate
+        run: terraform validate
 
-    - name: Terraform Plan
-      id: plan
-      run: terraform plan -input=false
-      continue-on-error: true
+      - name: Terraform Plan
+        id: plan
+        run: terraform plan -input=false
+        continue-on-error: true
 
-    - uses: actions/github-script@v7
-      env:
-        PLAN: "terraform\n${{ steps.plan.outputs.stdout }}"
-      with:
-        script: |
-          #### Terraform Validation 🤖\`${{ steps.validate.outcome }}\`
-          <details><summary>Validation Output</summary>
+      - uses: actions/github-script@v7
+        env:
+          PLAN: "terraform\n${{ steps.plan.outputs.stdout }}"
+        with:
+          script: |
+            #### Terraform Validation 🤖\`${{ steps.validate.outcome }}\`
+            <details><summary>Validation Output</summary>
 
-          \`\`\`\n
-          ${{ steps.validate.outputs.stdout }}
-          \`\`\`
+            \`\`\`\n
+            ${{ steps.validate.outputs.stdout }}
+            \`\`\`
 
-          </details>
+            </details>
 
-          #### Terraform Plan 📖\`${{ steps.plan.outcome }}\`
+            #### Terraform Plan 📖\`${{ steps.plan.outcome }}\`
 
-          <details><summary>Show Plan</summary>
+            <details><summary>Show Plan</summary>
 
-          \`\`\`\n
-          ${process.env.PLAN}
-          \`\`\`
+            \`\`\`\n
+            ${process.env.PLAN}
+            \`\`\`
 
-          </details>
+            </details>
 
-          *Pusher: @${{ github.actor }}, Action: \`${{ github.event_name }}\`, Workflow: \`${{ github.workflow }}\`*`;
+            *Pusher: @${{ github.actor }}, Action: \`${{ github.event_name }}\`, Workflow: \`${{ github.workflow }}\`*`;
