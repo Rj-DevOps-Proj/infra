@@ -12,58 +12,39 @@ defaults:
     working-directory: "/home/f-society/Desktop/DevOps/infra"
 
 jobs:
-  stage-1:
-    name: TF Init
+  tf-init:
+    name: Init
     runs-on: [self-hosted, linux]
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v4
       - name: Terraform fmt
-        id: fmt
-        run: pwd && terraform fmt -check
+        run: terraform fmt -check
         continue-on-error: true
-      - name: ls && Terraform Init
-        id: init
+
+      - name: Terraform Init
         run: terraform init -input=false
 
-  stage-2:
-    name: TF Planing
+  tf-plan:
+    name: Validate & Plan
     runs-on: [self-hosted, linux]
-    needs: stage-1
+    needs: tf-init
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v4
       - name: Terraform Validate
-        id: validate
         run: terraform validate
 
       - name: Terraform Plan
-        id: plan
         run: terraform plan -input=false
         continue-on-error: true
-
-      - uses: actions/github-script@v7
-        env:
-          PLAN: "terraform\n${{ steps.plan.outputs.stdout }}"
-        with:
-          script: |
-            #### Terraform Validation 🤖\`${{ steps.validate.outcome }}\`
-            <details><summary>Validation Output</summary>
-
-            \`\`\`\n
-            ${{ steps.validate.outputs.stdout }}
-            \`\`\`
-
-            </details>
-
-            #### Terraform Plan 📖\`${{ steps.plan.outcome }}\`
-
-            <details><summary>Show Plan</summary>
-
-            \`\`\`\n
-            ${process.env.PLAN}
-            \`\`\`
-
-            </details>
-
-            *Pusher: @${{ github.actor }}, Action: \`${{ github.event_name }}\`, Workflow: \`${{ github.workflow }}\`*`;
+  
+  tf-apply:
+    name: Apply
+    runs-on: [self-hosted, linux]
+    needs: tf-plan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+      - name: Terraform Apply
+        run: terraform apply
