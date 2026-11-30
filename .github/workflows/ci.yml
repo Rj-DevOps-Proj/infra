@@ -25,6 +25,7 @@ jobs:
   stage-2:
     name: TF Planing
     runs-on: [self-hosted, linux]
+    needs: stage-1
     steps:
     - uses: actions/checkout@v4
     - uses: hashicorp/setup-terraform@v4
