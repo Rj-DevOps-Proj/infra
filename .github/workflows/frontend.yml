@@ -43,5 +43,5 @@ jobs:
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Apply
-        run: terraform apply -replace="docker_container.frontend_container" -auto-approve
+        run: terraform apply -auto-approve
         working-directory: ${{ env.working_dir }}
