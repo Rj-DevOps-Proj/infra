@@ -14,11 +14,6 @@ variable "container_port" {
   description = "frontend external port"
 }
 
-variable "dockerfile_path" {
-  type        = string
-  description = "the dockerfile location path"
-}
-
 # Network variables
 variable "network_name" {
   type        = string
