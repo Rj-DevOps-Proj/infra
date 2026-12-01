@@ -6,7 +6,7 @@ variable "container_name" {
 
 variable "image_name" {
   type        = string
-  description = "the app image:tag"
+  description = "the app image name"
 }
 
 variable "container_port" {
