@@ -12,8 +12,6 @@ terraform {
     unlock_address = "https://gitlab.com/api/v4/projects/64202126/terraform/state/terraform.tfstate/lock"
     lock_method    = "POST"
     unlock_method  = "DELETE"
-    username       = "medrj"
-    password       = "glpat-1TkpU8tkRzxB6hz4EbyKlWM6MQpvOjEKdTplbWtsNQ8.01.170shkieo"    
   }
 }
 
