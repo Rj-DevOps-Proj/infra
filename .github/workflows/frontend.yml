@@ -2,13 +2,13 @@ name: Frontend Terraform CI
 
 on:
   push:
-    branches: [main, master]
-    tags: ["v*"]
+    branches: [main]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend.yml"
   pull_request:
-    branches: [main, master]
+    branches: [main]
+    types: [opened, synchronize, reopened]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend.yml"
@@ -25,11 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
-      - name: Terraform fmt
-        run: terraform fmt -check
-        continue-on-error: true
-        working-directory: ${{ env.working_dir }}
-
       - name: Terraform Init
         run: terraform init
         working-directory: ${{ env.working_dir }}
@@ -39,10 +34,10 @@ jobs:
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Plan
-        run: terraform plan
+        run: terraform plan -input=false
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Apply
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: terraform apply -auto-approve
+        run: terraform apply -input=false -auto-approve
         working-directory: ${{ env.working_dir }}
