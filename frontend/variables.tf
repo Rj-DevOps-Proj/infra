@@ -19,3 +19,14 @@ variable "network_name" {
   type        = string
   description = "the network name"
 }
+
+# Tfstate variables
+variable "gitlab_project_id" {
+  type        = string
+  description = "GitLab project ID for storing Terraform state"
+}
+
+variable "tfstate_name" {
+  type        = string
+  description = "Terraform state name"
+}

@@ -7,9 +7,9 @@ terraform {
   }
 
   backend "http" {
-    address        = "https://gitlab.com/api/v4/projects/64202126/terraform/state/terraform.tfstate"
-    lock_address   = "https://gitlab.com/api/v4/projects/64202126/terraform/state/terraform.tfstate/lock"
-    unlock_address = "https://gitlab.com/api/v4/projects/64202126/terraform/state/terraform.tfstate/lock"
+    address        = "https://gitlab.com/api/v4/projects/${var.gitlab_project_id}/terraform/state/${var.tfstate_name}"
+    lock_address   = "https://gitlab.com/api/v4/projects/${var.gitlab_project_id}/terraform/state/${var.tfstate_name}/lock"
+    unlock_address = "https://gitlab.com/api/v4/projects/${var.gitlab_project_id}/terraform/state/${var.tfstate_name}/lock"
     lock_method    = "POST"
     unlock_method  = "DELETE"
   }
