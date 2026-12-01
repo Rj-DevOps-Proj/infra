@@ -31,7 +31,7 @@ jobs:
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Init
-        run: terraform init -input=false
+        run: terraform init
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Validate
@@ -39,9 +39,9 @@ jobs:
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Plan
-        run: terraform plan -input=false
+        run: terraform plan
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Apply
-        run: terraform apply -input=false -auto-approve
+        run: terraform apply -auto-approve
         working-directory: ${{ env.working_dir }}
