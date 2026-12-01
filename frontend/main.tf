@@ -4,9 +4,10 @@ resource "docker_image" "frontend_image" {
 }
 
 resource "docker_container" "frontend_container" {
-  name    = var.container_name
-  image   = docker_image.frontend_image.name
-  restart = "on-failure"
+  name     = var.container_name
+  image    = docker_image.frontend_image.name
+  restart  = "on-failure"
+  hostname = var.app_version
 
   networks_advanced {
     name = var.network_name
