@@ -43,5 +43,6 @@ jobs:
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Apply
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: terraform apply -auto-approve
         working-directory: ${{ env.working_dir }}
