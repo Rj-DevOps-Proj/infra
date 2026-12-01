@@ -17,10 +17,14 @@ jobs:
   terraform:
     name: Terraform (${{ matrix.directory }})
     runs-on: [self-hosted, linux]
+    env:
+      TF_HTTP_USERNAME: ${{ secrets.TF_HTTP_USERNAME }}
+      TF_HTTP_PASSWORD: ${{ secrets.TF_HTTP_PASSWORD }}
     strategy:
       fail-fast: false
       matrix:
         directory:
+          - backend/main
           - backend/create-student
           - backend/delete-student
           - backend/get-student
@@ -42,10 +46,11 @@ jobs:
         working-directory: ${{ matrix.directory }}
 
       - name: Terraform Plan
-        # if: matrix.directory != 'backend/main'
+        if: matrix.directory != 'backend/main'
         run: terraform plan -input=false
         working-directory: ${{ matrix.directory }}
 
       - name: Terraform Apply
-        run: terraform apply -auto-approve
+        if: matrix.directory != 'backend/main'
+        run: terraform apply -input=false -auto-approve
         working-directory: ${{ matrix.directory }}
