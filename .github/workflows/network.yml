@@ -1,4 +1,4 @@
-name: PgAdmin Terraform CI
+name: Network Terraform CI
 
 on:
   push:

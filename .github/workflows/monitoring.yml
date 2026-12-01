@@ -1,4 +1,4 @@
-name: PgAdmin Terraform CI
+name: Monitoring Terraform CI
 
 on:
   push:
