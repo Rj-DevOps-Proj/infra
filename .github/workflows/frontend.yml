@@ -15,6 +15,7 @@ on:
 
 env:
   working_dir: frontend
+  # Credentials for Terraform remote backend
   TF_HTTP_USERNAME: ${{ secrets.TF_HTTP_USERNAME }}
   TF_HTTP_PASSWORD: ${{ secrets.TF_HTTP_PASSWORD }}
 

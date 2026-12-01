@@ -2,13 +2,13 @@ name: Backend Terraform CI
 
 on:
   push:
-    branches: [main, master]
-    tags: ["v*"]
+    branches: [main]
     paths:
       - "backend/**"
       - ".github/workflows/backend.yml"
   pull_request:
-    branches: [main, master]
+    branches: [main]
+    types: [opened, synchronize, reopened]
     paths:
       - "backend/**"
       - ".github/workflows/backend.yml"
@@ -32,13 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
-      - name: Terraform Format
-        run: terraform fmt -check
-        working-directory: ${{ matrix.directory }}
-        continue-on-error: true
-
       - name: Terraform Init
-        run: terraform init -input=false
+        run: terraform init
         working-directory: ${{ matrix.directory }}
 
       - name: Terraform Validate
@@ -51,6 +46,6 @@ jobs:
         working-directory: ${{ matrix.directory }}
 
       - name: Terraform Apply
-        if: matrix.directory != 'backend/main'
+        if: matrix.directory != 'backend/main' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: terraform apply -input=false -auto-approve
         working-directory: ${{ matrix.directory }}

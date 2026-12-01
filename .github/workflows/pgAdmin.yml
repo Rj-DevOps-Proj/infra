@@ -2,16 +2,16 @@ name: PgAdmin Terraform CI
 
 on:
   push:
-    branches: [main, master]
-    tags: ["v*"]
+    branches: [main]
     paths:
       - "database/pgAdmin/**"
-      - ".github/workflows/database/pgadmin.yml"
+      - ".github/workflows/pgAdmin.yml"
   pull_request:
-    branches: [main, master]
+    branches: [main]
+    types: [opened, synchronize, reopened]
     paths:
       - "database/pgAdmin/**"
-      - ".github/workflows/database/pgadmin.yml"
+      - ".github/workflows/pgAdmin.yml"
 
 env:
   working_dir: database/pgAdmin
@@ -23,13 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
-      - name: Terraform fmt
-        run: terraform fmt -check
-        continue-on-error: true
-        working-directory: ${{ env.working_dir }}
-
       - name: Terraform Init
-        run: terraform init -input=false
+        run: terraform init
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Validate
@@ -41,5 +36,6 @@ jobs:
         working-directory: ${{ env.working_dir }}
 
       - name: Terraform Apply
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: terraform apply -input=false -auto-approve
         working-directory: ${{ env.working_dir }}
