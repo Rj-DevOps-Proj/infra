@@ -1,0 +1,32 @@
+name: Module Main Terraform CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/main/**"
+      - ".github/workflows/main.yml"
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - "backend/main/**"
+      - ".github/workflows/main.yml"
+
+env:
+  working_dir: backend/main
+
+jobs:
+  terraform:
+    name: Terraform
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - name: Terraform Init
+        run: terraform init
+        working-directory: ${{ env.working_dir }}
+
+      - name: Terraform Validate
+        run: terraform validate
+        working-directory: ${{ env.working_dir }}
