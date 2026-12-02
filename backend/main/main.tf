@@ -7,6 +7,7 @@ resource "docker_container" "backend_container" {
   name       = var.container_name
   image      = docker_image.backend_image.name
   depends_on = [var.postgres_container_name]
+  hostname   = var.app_version
   restart    = "on-failure"
 
   env = [
