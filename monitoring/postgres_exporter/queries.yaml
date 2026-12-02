@@ -1,14 +1,14 @@
 monitoring_table_count:
-  query: |
-    SELECT current_database() AS database,
-           count(*)::float AS table_count
-    FROM information_schema.tables
-    WHERE table_type = 'BASE TABLE'
-      AND table_schema NOT IN ('pg_catalog', 'information_schema')
-  metrics:
-    - database:
-        usage: "LABEL"
-        description: "Database name"
-    - table_count:
-        usage: "GAUGE"
-        description: "Number of user tables in the current database"
+    query: |
+        SELECT current_database() AS database,
+               count(*)::float AS table_count
+        FROM information_schema.tables
+        WHERE table_type = 'BASE TABLE'
+          AND table_schema NOT IN ('pg_catalog', 'information_schema')
+    metrics:
+        - database:
+              usage: "LABEL"
+              description: "Database name"
+        - table_count:
+              usage: "GAUGE"
+              description: "Number of user tables in the current database"
