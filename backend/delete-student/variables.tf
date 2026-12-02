@@ -13,3 +13,8 @@ variable "container_port" {
   type        = number
   description = "postgres internal & external ports"
 }
+
+variable "app_version" {
+  type        = string
+  description = "the tag version"
+}
