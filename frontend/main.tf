@@ -23,5 +23,4 @@ resource "docker_container" "frontend_container" {
     interval = "30s"
     timeout  = "1m"
   }
-
 }
