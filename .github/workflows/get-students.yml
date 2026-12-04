@@ -1,20 +1,22 @@
-name: Create Student Terraform CI
+name: Get Students Terraform CI
 
 on:
   push:
     branches: [main]
     paths:
-      - "backend/create-student/**"
-      - ".github/workflows/create-student.yml"
+      - "backend/get-students/**"
+      - ".github/workflows/get-students.yml"
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
     paths:
-      - "backend/create-student/**"
-      - ".github/workflows/create-student.yml"
+      - "backend/get-students/**"
+      - ".github/workflows/get-students.yml"
 
 env:
-  working_dir: backend/create-student
+  working_dir: backend/get-students
+  TF_HTTP_USERNAME: ${{ secrets.TF_HTTP_USERNAME }}
+  TF_HTTP_PASSWORD: ${{ secrets.TF_HTTP_PASSWORD }}
 
 jobs:
   terraform:

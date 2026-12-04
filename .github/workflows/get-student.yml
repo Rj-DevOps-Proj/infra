@@ -1,20 +1,22 @@
-name: Delete Student Terraform CI
+name: Get-One Student Terraform CI
 
 on:
   push:
     branches: [main]
     paths:
-      - "backend/delete-student/**"
-      - ".github/workflows/delete-student.yml"
+      - "backend/get-student/**"
+      - ".github/workflows/get-student.yml"
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
     paths:
-      - "backend/delete-student/**"
-      - ".github/workflows/delete-student.yml"
+      - "backend/get-student/**"
+      - ".github/workflows/get-student.yml"
 
 env:
-  working_dir: backend/delete-student
+  working_dir: backend/get-student
+  TF_HTTP_USERNAME: ${{ secrets.TF_HTTP_USERNAME }}
+  TF_HTTP_PASSWORD: ${{ secrets.TF_HTTP_PASSWORD }}
 
 jobs:
   terraform:
