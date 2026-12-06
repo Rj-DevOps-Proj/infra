@@ -1,0 +1,29 @@
+# The "root" Application (app-of-apps).
+# Applied ONCE by hand:  kubectl apply -f k8s/argocd/root.yaml
+# It watches the folder k8s/apps/ in GitHub and creates every Application found there.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+
+  # Where the files come from: this repo, branch main, folder k8s/apps
+  source:
+    repoURL: https://github.com/Rj-DevOps-Proj/infra.git
+    targetRevision: main
+    path: k8s/apps
+
+  # Where they go: this cluster. The Applications themselves live in the argocd namespace.
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+
+  # Sync automatically when GitHub changes:
+  #   prune    -> a file deleted from Git is deleted from the cluster
+  #   selfHeal -> a manual change in the cluster is reverted to what Git says
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
