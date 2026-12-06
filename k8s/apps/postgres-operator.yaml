@@ -1,0 +1,28 @@
+# CloudNativePG: the operator that creates and manages PostgreSQL databases.
+# Installed from its official Helm chart (not from our repo).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: postgres-operator
+  namespace: argocd
+spec:
+  project: default
+
+  # The Helm chart to install
+  source:
+    repoURL: https://cloudnative-pg.github.io/charts
+    chart: cloudnative-pg
+    targetRevision: 0.29.2        # operator version 1.30.2
+
+  # Install it into the cnpg-system namespace of this cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cnpg-system
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true      # create cnpg-system if it does not exist
+      - ServerSideApply=true      # needed: the operator's definitions are too big for normal apply
