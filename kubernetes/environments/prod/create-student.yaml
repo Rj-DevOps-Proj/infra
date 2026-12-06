@@ -1,0 +1,29 @@
+# create-student (prod). Bumped by the backend CI: only change appVersion.
+appVersion: "c-v1.0.21"
+
+image:
+  tag: create-student-service-latest
+
+port: 5003
+
+replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+topologySpread:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 384Mi

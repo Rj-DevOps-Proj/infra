@@ -1,0 +1,19 @@
+# PostgreSQL (prod): 3 instances (1 primary + 2 replicas with automatic failover).
+# Prefer a managed database (RDS / Cloud SQL / Azure Database) if your provider offers one;
+# then disable the "database" app in apps.yaml and point the backends at it.
+instances: 3
+
+storage:
+  size: 20Gi
+  storageClass: ""        # TODO: your provider's SSD storage class, if not the default
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 1Gi
+
+# TODO: enable backups to object storage before go-live, e.g. with the
+# Barman Cloud plugin (https://cloudnative-pg.io/plugin-barman-cloud/), then test a restore.
+backup: {}

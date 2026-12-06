@@ -1,0 +1,20 @@
+# kube-prometheus-stack overrides for Minikube: small, no persistence.
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+
+grafana:
+  # Dev only. In prod the password comes from a SealedSecret (see environments/prod).
+  adminUser: admin
+  adminPassword: admin

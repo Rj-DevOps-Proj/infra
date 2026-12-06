@@ -1,0 +1,47 @@
+{{- if .Values.monitoring.customQueries }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-monitoring
+  labels:
+    cnpg.io/reload: ""
+    app.kubernetes.io/part-of: school
+data:
+  # Exposed as cnpg_monitoring_table_count_table_count
+  queries: |
+    monitoring_table_count:
+      query: |
+        SELECT current_database() AS database,
+               count(*)::float AS table_count
+        FROM information_schema.tables
+        WHERE table_type = 'BASE TABLE'
+          AND table_schema NOT IN ('pg_catalog', 'information_schema')
+      target_databases:
+        - {{ .Values.database }}
+      metrics:
+        - database:
+            usage: "LABEL"
+            description: "Database name"
+        - table_count:
+            usage: "GAUGE"
+            description: "Number of user tables in the current database"
+{{- end }}
+{{- if .Values.monitoring.podMonitor }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    app.kubernetes.io/part-of: school
+spec:
+  selector:
+    matchLabels:
+      cnpg.io/cluster: {{ .Values.name }}
+  podMetricsEndpoints:
+    - port: metrics
+      relabelings:
+        # Adds cluster="<name>" to every Postgres metric (used by the alert rules).
+        - sourceLabels: [__meta_kubernetes_pod_label_cnpg_io_cluster]
+          targetLabel: cluster
+{{- end }}

@@ -1,0 +1,7 @@
+# get-students (dev). Bumped by the backend CI: only change appVersion.
+appVersion: "ga-v1.0.8"
+
+image:
+  tag: get-all-students-service-latest
+
+port: 5002

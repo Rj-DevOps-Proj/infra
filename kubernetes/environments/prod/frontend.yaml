@@ -1,0 +1,32 @@
+# frontend (prod). Bumped by the frontend CI: only change appVersion.
+appVersion: "v1.0.18"
+
+image:
+  tag: frontend-latest
+
+replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+topologySpread:
+  enabled: true
+
+ingress:
+  enabled: true
+  className: traefik
+  host: school.example.com          # TODO: your domain (DNS A record -> Traefik LoadBalancer IP)
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  tls:
+    enabled: true
+    secretName: school-frontend-tls
+
+networkPolicy:
+  ingressControllerNamespace: traefik

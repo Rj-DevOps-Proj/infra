@@ -1,0 +1,122 @@
+# Argo CD, installed once by bootstrap/install-argocd.sh and then managed by itself
+# (Application "argocd" in apps/templates/platform.yaml).
+# Environment overrides: environments/<env>/platform/argo-cd.yaml
+
+dex:
+  enabled: false
+
+configs:
+  params:
+    # TLS is terminated at the ingress (prod) or skipped for port-forward (dev).
+    server.insecure: true
+
+  cm:
+    # Argo CD no longer reports health for child Applications by default.
+    # Without this, sync waves in the app-of-apps would not wait for each app to be Healthy.
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil then
+        if obj.status.health ~= nil then
+          hs.status = obj.status.health.status
+          if obj.status.health.message ~= nil then
+            hs.message = obj.status.health.message
+          end
+        end
+      end
+      return hs
+
+# ---------------------------------------------------------------------------
+# Notifications -> Discord
+# The webhook URL comes from the Secret "argocd-notifications-secret", key "discord-webhook-url",
+# created as a SealedSecret by bootstrap/seal-secrets.sh. It is never stored in plain text.
+# ---------------------------------------------------------------------------
+notifications:
+  enabled: true
+
+  secret:
+    create: false
+
+  notifiers:
+    service.webhook.discord: |
+      url: $discord-webhook-url
+      headers:
+        - name: Content-Type
+          value: application/json
+
+  subscriptions:
+    - recipients:
+        - discord
+      triggers:
+        - on-deployed
+        - on-sync-failed
+        - on-health-degraded
+
+  templates:
+    template.discord-app-deployed: |
+      webhook:
+        discord:
+          method: POST
+          body: |
+            {
+              "username": "Argo CD",
+              "embeds": [{
+                "title": "Deployed: {{.app.metadata.name}}",
+                "url": "{{.context.argocdUrl}}/applications/{{.app.metadata.name}}",
+                "color": 3066993,
+                "fields": [
+                  {"name": "Revision", "value": "{{.app.status.sync.revision | trunc 7}}", "inline": true},
+                  {"name": "Health", "value": "{{.app.status.health.status}}", "inline": true},
+                  {"name": "Namespace", "value": "{{.app.spec.destination.namespace}}", "inline": true}
+                ]
+              }]
+            }
+
+    template.discord-app-sync-failed: |
+      webhook:
+        discord:
+          method: POST
+          body: |
+            {
+              "username": "Argo CD",
+              "embeds": [{
+                "title": "Sync FAILED: {{.app.metadata.name}}",
+                "url": "{{.context.argocdUrl}}/applications/{{.app.metadata.name}}?operation=true",
+                "color": 15158332,
+                "description": {{ toJson .app.status.operationState.message }},
+                "fields": [
+                  {"name": "Phase", "value": "{{.app.status.operationState.phase}}", "inline": true}
+                ]
+              }]
+            }
+
+    template.discord-app-health-degraded: |
+      webhook:
+        discord:
+          method: POST
+          body: |
+            {
+              "username": "Argo CD",
+              "embeds": [{
+                "title": "Degraded: {{.app.metadata.name}}",
+                "url": "{{.context.argocdUrl}}/applications/{{.app.metadata.name}}",
+                "color": 15105570,
+                "description": "Application health is {{.app.status.health.status}}."
+              }]
+            }
+
+  triggers:
+    trigger.on-deployed: |
+      - description: Application is synced and healthy (once per revision)
+        oncePer: app.status.operationState?.syncResult?.revision
+        send: [discord-app-deployed]
+        when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy'
+    trigger.on-sync-failed: |
+      - description: Application syncing has failed
+        send: [discord-app-sync-failed]
+        when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+    trigger.on-health-degraded: |
+      - description: Application has degraded
+        send: [discord-app-health-degraded]
+        when: app.status.health.status == 'Degraded'

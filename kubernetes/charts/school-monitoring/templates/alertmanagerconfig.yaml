@@ -1,0 +1,29 @@
+{{- if .Values.discord.enabled }}
+# Sends warning/critical alerts from the whole cluster to Discord.
+# Selected by kube-prometheus-stack through the label below (see platform/kube-prometheus-stack/values.yaml).
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: discord
+  labels:
+    alertmanagerConfig: school
+spec:
+  route:
+    receiver: discord
+    groupBy: ["alertname", "namespace"]
+    groupWait: {{ .Values.discord.groupWait }}
+    groupInterval: {{ .Values.discord.groupInterval }}
+    repeatInterval: {{ .Values.discord.repeatInterval }}
+    matchers:
+      - name: severity
+        matchType: "=~"
+        value: {{ .Values.discord.severities | quote }}
+  receivers:
+    - name: discord
+      discordConfigs:
+        - apiURL:
+            name: {{ .Values.discord.secretName }}
+            key: {{ .Values.discord.secretKey }}
+          username: School Alerts
+          sendResolved: true
+{{- end }}

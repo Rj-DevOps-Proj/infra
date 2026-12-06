@@ -1,0 +1,15 @@
+# App-of-apps settings for dev (Minikube). Overrides apps/values.yaml.
+env: dev
+autoSync: true
+
+# Minikube provides ingress-nginx through `minikube addons enable ingress`,
+# so Traefik, cert-manager and Let's Encrypt are not needed here.
+platform:
+  traefik:
+    enabled: false
+  cert-manager:
+    enabled: false
+
+manifests:
+  cluster-issuers:
+    enabled: false

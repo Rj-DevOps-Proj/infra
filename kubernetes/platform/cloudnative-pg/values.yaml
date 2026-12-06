@@ -1,0 +1,3 @@
+# CloudNativePG operator. The Postgres cluster itself is defined in charts/school-database.
+crds:
+  create: true

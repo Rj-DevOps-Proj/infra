@@ -1,0 +1,3 @@
+# Alerts and dashboards (dev). Discord alerts work once secrets/discord-alerts.yaml exists.
+discord:
+  enabled: true

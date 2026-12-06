@@ -1,0 +1,6 @@
+apiVersion: v2
+name: school-database
+description: PostgreSQL for the School app, run by the CloudNativePG operator (credentials are generated, never stored in Git).
+type: application
+version: 0.1.0
+appVersion: "18"

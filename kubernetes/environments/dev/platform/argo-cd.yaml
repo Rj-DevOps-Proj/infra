@@ -1,0 +1,3 @@
+# Argo CD overrides for Minikube (UI reached with kubectl port-forward).
+notifications:
+  argocdUrl: http://localhost:8080

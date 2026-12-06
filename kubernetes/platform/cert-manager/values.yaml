@@ -1,0 +1,3 @@
+# cert-manager issues the Let's Encrypt certificates for the Ingresses (production only).
+crds:
+  enabled: true

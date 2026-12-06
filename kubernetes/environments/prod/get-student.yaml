@@ -1,0 +1,29 @@
+# get-student (prod). Bumped by the backend CI: only change appVersion.
+appVersion: "go-v1.0.8"
+
+image:
+  tag: get-one-student-service-latest
+
+port: 5001
+
+replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+topologySpread:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 384Mi

@@ -1,0 +1,55 @@
+# kube-prometheus-stack: Prometheus Operator, Prometheus, Alertmanager, Grafana,
+# node-exporter and kube-state-metrics. Shared by every environment.
+# Environment overrides: environments/<env>/platform/kube-prometheus-stack.yaml
+
+crds:
+  enabled: true
+
+# Control-plane components are not scrapeable on Minikube or on managed clusters (GKE/EKS/AKS/DOKS).
+# Leaving them on only produces permanent "target down" alerts.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+defaultRules:
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeProxy: false
+    windows: false
+
+prometheus:
+  prometheusSpec:
+    # Pick up every ServiceMonitor / PodMonitor / PrometheusRule in the cluster,
+    # not only the ones labelled with this Helm release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    retention: 7d
+
+alertmanager:
+  alertmanagerSpec:
+    # Load the Discord routing defined in charts/school-monitoring (AlertmanagerConfig "discord").
+    alertmanagerConfigSelector:
+      matchLabels:
+        alertmanagerConfig: school
+    # Route alerts from every namespace, not only from the AlertmanagerConfig's own namespace.
+    alertmanagerConfigMatcherStrategy:
+      type: None
+
+grafana:
+  defaultDashboardsTimezone: browser
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL

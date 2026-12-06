@@ -1,0 +1,2 @@
+# Sealed Secrets controller. The fixed name lets `kubeseal` find it without extra flags.
+fullnameOverride: sealed-secrets-controller

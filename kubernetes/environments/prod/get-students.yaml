@@ -1,0 +1,29 @@
+# get-students (prod). Bumped by the backend CI: only change appVersion.
+appVersion: "ga-v1.0.8"
+
+image:
+  tag: get-all-students-service-latest
+
+port: 5002
+
+replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+topologySpread:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 384Mi

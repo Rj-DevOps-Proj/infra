@@ -1,0 +1,49 @@
+# CloudNativePG cluster name. The operator creates:
+#   <name>-rw   Service (primary, read/write)  -> used by the apps
+#   <name>-ro   Service (replicas, read-only)
+#   <name>-app  Secret with username/password/host/dbname/uri (generated password)
+name: students-db
+
+instances: 1
+
+# Leave empty to use the operator's default PostgreSQL image.
+imageName: ""
+
+database: students
+owner: students
+
+storage:
+  size: 2Gi
+  # Empty = cluster default StorageClass ("standard" on Minikube).
+  storageClass: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+postgresql:
+  parameters:
+    max_connections: "100"
+    shared_buffers: 128MB
+
+# Object-store backups (S3, GCS, Azure). Configure in prod, see environments/prod/database.yaml.
+backup: {}
+
+monitoring:
+  # PodMonitor for the built-in postgres exporter (port 9187).
+  podMonitor: true
+  # Custom query kept from the Docker setup (monitoring/postgres_exporter/queries.yaml).
+  customQueries: true
+
+networkPolicy:
+  enabled: true
+  monitoringNamespace: monitoring
+  operatorNamespace: cnpg-system
+  # Pods allowed to connect to Postgres.
+  allowFrom:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/component: backend

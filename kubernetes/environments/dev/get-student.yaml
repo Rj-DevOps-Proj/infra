@@ -1,0 +1,7 @@
+# get-student (dev). Bumped by the backend CI: only change appVersion.
+appVersion: "go-v1.0.8"
+
+image:
+  tag: get-one-student-service-latest
+
+port: 5001

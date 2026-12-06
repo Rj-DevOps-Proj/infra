@@ -64,3 +64,6 @@ Thumbs.db
 **/*terraform.tfstate.backup
 **/*terraform.tfstate.lock.info
 f
+
+# Sealed Secrets controller key backups (never commit)
+sealed-secrets-key*.yaml

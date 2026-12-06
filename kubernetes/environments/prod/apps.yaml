@@ -1,0 +1,16 @@
+# App-of-apps settings for the production cluster. Overrides apps/values.yaml.
+env: prod
+
+# Start with manual syncs: review the diff in the Argo CD UI, then press Sync.
+# Switch to true once the pipeline is trusted.
+autoSync: false
+
+platform:
+  traefik:
+    enabled: true
+  cert-manager:
+    enabled: true
+
+manifests:
+  cluster-issuers:
+    enabled: true

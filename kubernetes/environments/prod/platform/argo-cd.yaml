@@ -1,0 +1,17 @@
+# Argo CD overrides for production: exposed through Traefik with a Let's Encrypt certificate.
+global:
+  domain: argocd.example.com         # TODO: your domain
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+    tls: true
+
+# Two replicas for the stateless components.
+repoServer:
+  replicas: 2
+applicationSet:
+  replicas: 2

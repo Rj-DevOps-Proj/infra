@@ -1,0 +1,104 @@
+# Defaults shared by every Flask microservice.
+# Per-service and per-environment values live in kubernetes/environments/<env>/<service>.yaml
+
+# Release version of the app (git tag created by the backend CI, e.g. "go-v1.0.8").
+# It is written on the pod template, so changing it rolls the pods out.
+appVersion: ""
+
+image:
+  repository: medrjeb69/devops_testing
+  # The backend CI only pushes "<service>-latest" today, so pullPolicy must be Always.
+  # Once CI pushes immutable tags, set tag to the version and pullPolicy to IfNotPresent.
+  tag: ""
+  pullPolicy: Always
+
+imagePullSecrets: []
+
+replicaCount: 1
+
+# Port gunicorn listens on (the image reads it from $PORT).
+port: 5000
+
+service:
+  type: ClusterIP
+
+# Extra environment variables for the container.
+env: []
+
+# Database connection. CloudNativePG creates "<cluster>-app" with a ready-made "uri" key.
+database:
+  secretName: students-db-app
+  uriKey: uri
+  # Blocks pod start until Postgres accepts connections (the app creates its table at startup).
+  waitForDb:
+    enabled: true
+    image: postgres:18-alpine
+
+probes:
+  path: /health
+  liveness:
+    initialDelaySeconds: 10
+    periodSeconds: 15
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readiness:
+    initialDelaySeconds: 3
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 256Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+# Seconds the pod keeps serving after it is removed from the Service endpoints.
+preStopSleepSeconds: 5
+terminationGracePeriodSeconds: 30
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+serviceMonitor:
+  enabled: true
+  path: /metrics
+  interval: 15s
+
+networkPolicy:
+  enabled: true
+  # Pods allowed to call this service (the frontend nginx gateway).
+  allowFrom:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: frontend
+  # Namespace allowed to scrape /metrics.
+  monitoringNamespace: monitoring
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+# Spread replicas across nodes when there is more than one.
+topologySpread:
+  enabled: false

@@ -1,0 +1,88 @@
+# Release version of the frontend (git tag created by the frontend CI, e.g. "v1.0.18").
+appVersion: ""
+
+image:
+  repository: medrjeb69/devops_testing
+  tag: frontend-latest
+  pullPolicy: Always
+
+imagePullSecrets: []
+
+replicaCount: 1
+
+# nginx runs unprivileged on this port (see templates/configmap.yaml).
+port: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+
+# API gateway: the browser calls /api/<name>/..., nginx forwards to <service>:<port>/...
+gateway:
+  # Cluster DNS, used so nginx resolves backends at request time (starts even if a backend is missing).
+  resolver: kube-dns.kube-system.svc.cluster.local
+  clusterDomain: cluster.local
+  routes:
+    - name: get-student
+      service: get-student
+      port: 5001
+    - name: get-students
+      service: get-students
+      port: 5002
+    - name: create-student
+      service: create-student
+      port: 5003
+    - name: delete-student
+      service: delete-student
+      port: 5004
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  # Empty host = match any host (handy on Minikube: browse to http://<minikube ip>/).
+  host: ""
+  tls:
+    enabled: false
+    secretName: school-frontend-tls
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101   # "nginx" user in the nginx:alpine image
+  runAsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+  # Namespace of the ingress controller (ingress-nginx on Minikube, traefik in prod).
+  ingressControllerNamespace: ingress-nginx
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpread:
+  enabled: false

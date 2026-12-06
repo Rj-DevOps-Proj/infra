@@ -1,0 +1,21 @@
+{{- range $name, $app := .Values.manifests }}
+{{- if $app.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "apps.metadata" (dict "root" $ "name" $name "app" $app) }}
+spec:
+  project: platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ $.Values.argocdNamespace }}
+  source:
+    repoURL: {{ $.Values.repoURL }}
+    targetRevision: {{ $.Values.targetRevision }}
+    path: {{ $.Values.basePath }}/environments/{{ $.Values.env }}/{{ $app.path }}
+    directory:
+      recurse: false
+      include: "*.yaml"
+  {{- include "apps.syncPolicy" (dict "root" $ "app" $app "options" (list "ServerSideApply=true")) | nindent 2 }}
+{{- end }}
+{{- end }}

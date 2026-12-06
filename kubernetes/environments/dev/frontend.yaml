@@ -1,0 +1,13 @@
+# frontend (dev). Bumped by the frontend CI: only change appVersion.
+appVersion: "v1.0.18"
+
+image:
+  tag: frontend-latest
+
+ingress:
+  enabled: true
+  className: nginx       # Minikube ingress addon
+  host: ""               # any host: open http://$(minikube ip)/
+
+networkPolicy:
+  ingressControllerNamespace: ingress-nginx

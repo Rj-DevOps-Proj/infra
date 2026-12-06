@@ -1,0 +1,28 @@
+# Namespace where the School app runs (used in alert expressions).
+appNamespace: school
+
+# Name of the CloudNativePG cluster (used in database alerts).
+databaseCluster: students-db
+
+dashboards:
+  enabled: true
+
+rules:
+  enabled: true
+  # Error ratio (5xx / all) above which HighErrorRate fires.
+  errorRateThreshold: 0.05
+  # p95 latency in seconds above which HighLatency fires.
+  latencyP95Seconds: 1
+  # Share of max_connections above which the DB alert fires.
+  dbConnectionsRatio: 0.8
+
+discord:
+  enabled: true
+  # Secret in the monitoring namespace holding the Discord webhook URL (created with bootstrap/seal-secrets.sh).
+  secretName: discord-alerts
+  secretKey: webhook-url
+  # Severities sent to Discord. Everything else (info, Watchdog) stays silent.
+  severities: "warning|critical"
+  groupWait: 30s
+  groupInterval: 5m
+  repeatInterval: 4h

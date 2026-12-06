@@ -1,0 +1,5 @@
+apiVersion: v2
+name: apps
+description: App-of-apps. Renders every Argo CD Application for one environment (values in environments/<env>/apps.yaml).
+type: application
+version: 0.1.0

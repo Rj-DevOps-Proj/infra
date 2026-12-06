@@ -1,0 +1,54 @@
+# Created first (wave -20) so SealedSecrets and the "school" project have somewhere to land.
+{{- range $ns := list .Values.appNamespace .Values.monitoringNamespace }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $ns }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-20"
+    # Never delete a namespace (and everything in it, including the database) through a prune.
+    argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    app.kubernetes.io/part-of: school
+    {{- if eq $ns $.Values.appNamespace }}
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+    {{- end }}
+{{- end }}
+---
+# Platform components: cluster-wide rights, any chart repository.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: {{ .Values.argocdNamespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-20"
+spec:
+  description: Cluster add-ons (Argo CD, monitoring, operators, ingress, certificates)
+  sourceRepos: ["*"]
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+# The School app: only this Git repo, only the school namespace, no cluster-scoped resources.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: school
+  namespace: {{ .Values.argocdNamespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-20"
+spec:
+  description: School application (frontend, Flask microservices, PostgreSQL)
+  sourceRepos:
+    - {{ .Values.repoURL }}
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: {{ .Values.appNamespace }}
+  clusterResourceWhitelist: []

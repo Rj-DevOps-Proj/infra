@@ -1,0 +1,160 @@
+# Defaults for every environment. Override per environment in environments/<env>/apps.yaml.
+# Maps (not lists) are used everywhere so an environment can switch a single entry on or off.
+
+env: dev
+
+# The Git repo Argo CD watches (this repo) and the folder that holds the kubernetes/ tree.
+repoURL: https://github.com/Rj-DevOps-Proj/infra.git
+targetRevision: main
+basePath: kubernetes
+
+argocdNamespace: argocd
+appNamespace: school
+monitoringNamespace: monitoring
+
+# Automatic sync for every child Application (prune + self-heal).
+# Set to false (e.g. in prod) to review and press "Sync" in the UI instead.
+autoSync: true
+
+# ---------------------------------------------------------------------------
+# Third-party Helm charts. Values come from:
+#   platform/<valuesDir>/values.yaml                       (shared)
+#   environments/<env>/platform/<valuesDir>.yaml           (optional override)
+# wave: Argo CD sync wave (lower first). cascadeDelete: delete the resources when the Application is deleted.
+# ---------------------------------------------------------------------------
+platform:
+  argocd:
+    enabled: true
+    repo: https://argoproj.github.io/argo-helm
+    chart: argo-cd
+    version: 10.20.4
+    namespace: argocd
+    valuesDir: argo-cd
+    wave: -10
+    # Never cascade-delete Argo CD itself, and never prune its own resources automatically.
+    cascadeDelete: false
+    prune: false
+
+  sealed-secrets:
+    enabled: true
+    repo: https://bitnami.github.io/sealed-secrets
+    chart: sealed-secrets
+    version: 2.22.0
+    namespace: kube-system
+    valuesDir: sealed-secrets
+    wave: -10
+    # Deleting the controller deletes its private key: every SealedSecret would become undecryptable.
+    cascadeDelete: false
+
+  cloudnative-pg:
+    enabled: true
+    repo: https://cloudnative-pg.github.io/charts
+    chart: cloudnative-pg
+    version: 0.29.2
+    namespace: cnpg-system
+    valuesDir: cloudnative-pg
+    wave: -10
+    # Removing the operator's CRDs would delete the Postgres clusters.
+    cascadeDelete: false
+
+  cert-manager:
+    enabled: false
+    repo: https://charts.jetstack.io
+    chart: cert-manager
+    version: v1.21.3
+    namespace: cert-manager
+    valuesDir: cert-manager
+    wave: -10
+    cascadeDelete: true
+
+  traefik:
+    enabled: false
+    repo: https://traefik.github.io/charts
+    chart: traefik
+    version: 43.1.0
+    namespace: traefik
+    valuesDir: traefik
+    wave: -10
+    cascadeDelete: true
+
+  kube-prometheus-stack:
+    enabled: true
+    repo: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    version: 94.5.0
+    namespace: monitoring
+    valuesDir: kube-prometheus-stack
+    wave: -3
+    cascadeDelete: true
+
+# ---------------------------------------------------------------------------
+# Plain manifest folders (environments/<env>/<path>).
+# ---------------------------------------------------------------------------
+manifests:
+  secrets:
+    enabled: true
+    # SealedSecrets created by bootstrap/seal-secrets.sh
+    path: secrets
+    wave: -5
+  cluster-issuers:
+    enabled: false
+    # cert-manager ClusterIssuers (Let's Encrypt)
+    path: cluster-issuers
+    wave: -5
+
+# ---------------------------------------------------------------------------
+# Charts from this repo (charts/<chart>), values from environments/<env>/<valuesFile>.
+# project "school" may only deploy into the school namespace.
+# ---------------------------------------------------------------------------
+school:
+  school-monitoring:
+    enabled: true
+    chart: school-monitoring
+    valuesFile: school-monitoring.yaml
+    namespace: monitoring
+    project: platform
+    wave: -1
+    cascadeDelete: true
+
+  database:
+    enabled: true
+    chart: school-database
+    valuesFile: database.yaml
+    wave: 0
+    # Keep the data if the Application is deleted by mistake.
+    cascadeDelete: false
+
+  get-student:
+    enabled: true
+    chart: flask-service
+    valuesFile: get-student.yaml
+    wave: 1
+    cascadeDelete: true
+
+  get-students:
+    enabled: true
+    chart: flask-service
+    valuesFile: get-students.yaml
+    wave: 1
+    cascadeDelete: true
+
+  create-student:
+    enabled: true
+    chart: flask-service
+    valuesFile: create-student.yaml
+    wave: 1
+    cascadeDelete: true
+
+  delete-student:
+    enabled: true
+    chart: flask-service
+    valuesFile: delete-student.yaml
+    wave: 1
+    cascadeDelete: true
+
+  frontend:
+    enabled: true
+    chart: frontend
+    valuesFile: frontend.yaml
+    wave: 2
+    cascadeDelete: true

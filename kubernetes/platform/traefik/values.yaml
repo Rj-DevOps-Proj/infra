@@ -1,0 +1,28 @@
+# Traefik ingress controller (production only; Minikube uses its ingress-nginx addon).
+# Exposed through a cloud LoadBalancer; point your DNS records at its external IP.
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+
+ports:
+  web:
+    # Let's Encrypt HTTP-01 challenges must stay on plain HTTP.
+    allowACMEByPass: true
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+
+providers:
+  kubernetesIngress:
+    publishedService:
+      enabled: true
+
+deployment:
+  replicas: 2
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

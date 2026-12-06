@@ -1,0 +1,7 @@
+# delete-student (dev). Bumped by the backend CI: only change appVersion.
+appVersion: "d-v1.0.8"
+
+image:
+  tag: delete-student-service-latest
+
+port: 5004

@@ -1,0 +1,27 @@
+{{- range $name, $app := .Values.platform }}
+{{- if $app.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "apps.metadata" (dict "root" $ "name" $name "app" $app) }}
+spec:
+  project: platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ $app.namespace }}
+  sources:
+    - repoURL: {{ $app.repo }}
+      chart: {{ $app.chart }}
+      targetRevision: {{ $app.version | quote }}
+      helm:
+        releaseName: {{ $name }}
+        ignoreMissingValueFiles: true
+        valueFiles:
+          - $values/{{ $.Values.basePath }}/platform/{{ $app.valuesDir }}/values.yaml
+          - $values/{{ $.Values.basePath }}/environments/{{ $.Values.env }}/platform/{{ $app.valuesDir }}.yaml
+    - repoURL: {{ $.Values.repoURL }}
+      targetRevision: {{ $.Values.targetRevision }}
+      ref: values
+  {{- include "apps.syncPolicy" (dict "root" $ "app" $app "options" (list "CreateNamespace=true" "ServerSideApply=true")) | nindent 2 }}
+{{- end }}
+{{- end }}

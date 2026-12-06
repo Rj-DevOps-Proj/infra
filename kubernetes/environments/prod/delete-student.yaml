@@ -1,0 +1,29 @@
+# delete-student (prod). Bumped by the backend CI: only change appVersion.
+appVersion: "d-v1.0.8"
+
+image:
+  tag: delete-student-service-latest
+
+port: 5004
+
+replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+topologySpread:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 384Mi

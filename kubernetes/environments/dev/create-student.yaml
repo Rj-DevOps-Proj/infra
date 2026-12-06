@@ -1,0 +1,7 @@
+# create-student (dev). Bumped by the backend CI: only change appVersion.
+appVersion: "c-v1.0.21"
+
+image:
+  tag: create-student-service-latest
+
+port: 5003

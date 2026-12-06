@@ -1,0 +1,4 @@
+# PostgreSQL (dev): one instance, small disk.
+instances: 1
+storage:
+  size: 1Gi

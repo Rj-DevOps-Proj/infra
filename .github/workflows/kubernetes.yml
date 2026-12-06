@@ -1,0 +1,63 @@
+name: Kubernetes Manifests CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kubernetes/**"
+      - ".github/workflows/kubernetes.yml"
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - "kubernetes/**"
+      - ".github/workflows/kubernetes.yml"
+
+env:
+  KUBECONFORM_VERSION: v0.7.0
+  K8S_VERSION: 1.35.0
+
+jobs:
+  validate:
+    name: Helm lint & schema validation
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/setup-helm@v4
+
+      - name: Install kubeconform
+        run: |
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" kubeconform
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Lint and render every chart for every environment
+        working-directory: kubernetes
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rendered"
+          render() { # env release chart values-file
+            local env=$1 release=$2 chart=$3 values=$4
+            helm lint "charts/$chart" -f "environments/$env/$values" --strict
+            helm template "$release" "charts/$chart" -n school -f "environments/$env/$values" \
+              > "$RUNNER_TEMP/rendered/$env-$release.yaml"
+          }
+          for env in dev prod; do
+            helm lint apps -f "environments/$env/apps.yaml" --strict
+            helm template root apps -f "environments/$env/apps.yaml" > "$RUNNER_TEMP/rendered/$env-apps.yaml"
+            for svc in get-student get-students create-student delete-student; do
+              render "$env" "$svc" flask-service "$svc.yaml"
+            done
+            render "$env" frontend frontend frontend.yaml
+            render "$env" database school-database database.yaml
+            render "$env" school-monitoring school-monitoring school-monitoring.yaml
+          done
+
+      - name: Validate rendered manifests against Kubernetes and CRD schemas
+        run: |
+          kubeconform -strict -summary \
+            -kubernetes-version "$K8S_VERSION" \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            "$RUNNER_TEMP/rendered" kubernetes/environments/*/secrets kubernetes/environments/prod/cluster-issuers

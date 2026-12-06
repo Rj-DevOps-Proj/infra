@@ -1,0 +1,101 @@
+{{- if .Values.rules.enabled }}
+{{- $ns := .Values.appNamespace }}
+{{- $db := .Values.databaseCluster }}
+# Node, pod, PVC and Kubernetes alerts already ship with kube-prometheus-stack.
+# These rules cover what is specific to the School app.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: school-alerts
+  labels:
+    app.kubernetes.io/part-of: school
+spec:
+  groups:
+    - name: school.api
+      rules:
+        - alert: SchoolServiceDown
+          expr: up{namespace="{{ $ns }}", service!=""} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ "{{" }} $labels.service {{ "}}" }} is down"
+            description: "Prometheus cannot scrape {{ "{{" }} $labels.pod {{ "}}" }} in {{ $ns }} for 2 minutes."
+
+        - alert: SchoolServiceNoReadyPods
+          expr: |
+            kube_deployment_status_replicas_available{namespace="{{ $ns }}"} == 0
+            and kube_deployment_spec_replicas{namespace="{{ $ns }}"} > 0
+          for: 3m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ "{{" }} $labels.deployment {{ "}}" }} has no available pods"
+            description: "Deployment {{ "{{" }} $labels.deployment {{ "}}" }} in {{ $ns }} has had 0 available replicas for 3 minutes."
+
+        - alert: SchoolHighErrorRate
+          expr: |
+            sum by (service) (rate(http_requests_total{namespace="{{ $ns }}", status_code=~"5.."}[5m]))
+              /
+            sum by (service) (rate(http_requests_total{namespace="{{ $ns }}"}[5m]))
+              > {{ .Values.rules.errorRateThreshold }}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High 5xx rate on {{ "{{" }} $labels.service {{ "}}" }}"
+            description: "{{ "{{" }} $value | humanizePercentage {{ "}}" }} of requests to {{ "{{" }} $labels.service {{ "}}" }} fail with 5xx."
+
+        - alert: SchoolHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le, service) (rate(http_request_duration_seconds_bucket{namespace="{{ $ns }}"}[5m]))
+            ) > {{ .Values.rules.latencyP95Seconds }}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Slow responses on {{ "{{" }} $labels.service {{ "}}" }}"
+            description: "p95 latency of {{ "{{" }} $labels.service {{ "}}" }} is {{ "{{" }} $value | humanizeDuration {{ "}}" }}."
+
+        - alert: SchoolPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="{{ $ns }}"}[15m]) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ "{{" }} $labels.pod {{ "}}" }} keeps restarting"
+            description: "Container {{ "{{" }} $labels.container {{ "}}" }} restarted {{ "{{" }} $value | humanize {{ "}}" }} times in 15 minutes."
+
+    - name: school.database
+      rules:
+        - alert: SchoolDatabaseDown
+          expr: max by (pod) (cnpg_collector_up{namespace="{{ $ns }}", cluster="{{ $db }}"}) == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "PostgreSQL instance {{ "{{" }} $labels.pod {{ "}}" }} is down"
+            description: "The CloudNativePG exporter reports Postgres as unreachable."
+
+        - alert: SchoolDatabaseMetricsMissing
+          expr: absent(cnpg_collector_up{namespace="{{ $ns }}", cluster="{{ $db }}"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "No metrics from the {{ $db }} cluster"
+            description: "Postgres pods are gone or cannot be scraped."
+
+        - alert: SchoolDatabaseConnectionsHigh
+          expr: |
+            sum by (pod) (cnpg_backends_total{namespace="{{ $ns }}", cluster="{{ $db }}"})
+              /
+            max by (pod) (cnpg_pg_settings_setting{namespace="{{ $ns }}", cluster="{{ $db }}", name="max_connections"})
+              > {{ .Values.rules.dbConnectionsRatio }}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Postgres connections above {{ mulf .Values.rules.dbConnectionsRatio 100 }}%"
+            description: "{{ "{{" }} $labels.pod {{ "}}" }} uses {{ "{{" }} $value | humanizePercentage {{ "}}" }} of max_connections."
+{{- end }}
