@@ -20,7 +20,7 @@ variable "network_name" {
   description = "the network name"
 }
 
-variable "app_version" {
+variable "appVersion" {
   type        = string
   description = "the tag version"
 }

@@ -54,7 +54,7 @@ variable "network_name" {
   default     = "devops-network"
 }
 
-variable "app_version" {
+variable "appVersion" {
   type        = string
   description = "the tag version"
 }
